@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEL Program Components Analysis Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <style>
+        .component-cell {
+            padding: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            border: 1px solid #d1d5db;
+            min-height: 45px;
+            background: white;
+        }
+        .component-cell:hover {
+            transform: scale(1.03);
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+            border-color: #1e3c72;
+        }
+        .component-header {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            white-space: nowrap;
+            padding: 8px 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .star-display {
+            display: inline-flex;
+            gap: 2px;
+            font-size: 1.1rem;
+        }
+        .star-filled {
+            color: #fbbf24;
+        }
+        .star-empty {
+            color: #e5e7eb;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 10px;
+            width: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.3s;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(30, 60, 114, 0.2);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        .stat-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#1e3c72',
+                        'secondary': '#2a5298',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen font-sans">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-[1800px]">
+        <!-- Header -->
+        <header class="text-center mb-8 gradient-bg p-8 rounded-2xl shadow-2xl fade-in">
+            <h1 class="text-5xl font-extrabold text-white mb-3">🎯 SEL Program Components Analyzer</h1>
+            <p class="text-xl text-blue-100">Comprehensive Analysis of Program Implementation Features</p>
+            <p class="text-sm text-blue-200 mt-2">Quality Ratings • Inclusion Support • Implementation Readiness</p>
+        </header>
+
+        <!-- Quick Stats Dashboard -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-in">
+            <div class="stat-badge text-white p-6 rounded-xl shadow-lg text-center card-hover">
+                <div class="text-4xl font-bold" id="stat-programs">33</div>
+                <div class="text-sm opacity-90 mt-1">Programs Analyzed</div>
+            </div>
+            <div class="stat-badge text-white p-6 rounded-xl shadow-lg text-center card-hover">
+                <div class="text-4xl font-bold" id="stat-components">17</div>
+                <div class="text-sm opacity-90 mt-1">Components Tracked</div>
+            </div>
+            <div class="stat-badge text-white p-6 rounded-xl shadow-lg text-center card-hover">
+                <div class="text-4xl font-bold" id="stat-rating">11</div>
+                <div class="text-sm opacity-90 mt-1">Quality Ratings</div>
+            </div>
+            <div class="stat-badge text-white p-6 rounded-xl shadow-lg text-center card-hover">
+                <div class="text-4xl font-bold" id="stat-binary">6</div>
+                <div class="text-sm opacity-90 mt-1">Inclusion Features</div>
+            </div>
+        </section>
+
+        <!-- Section 1: Program Quality Tiers with Full Listings -->
+        <section class="bg-white p-8 rounded-2xl shadow-xl mb-8 card-hover fade-in">
+            <h2 class="text-3xl font-bold gradient-text mb-4 border-b-4 border-primary pb-3">🏆 1. Program Quality Tiers</h2>
+            <p class="text-gray-600 mb-6">Programs grouped by average quality rating across all components.</p>
+
+            <div class="grid md:grid-cols-3 gap-6" id="quality-tiers-full"></div>
+        </section>
+
+        <!-- Section 2: Inclusion Support Finder -->
+        <section class="bg-white p-8 rounded-2xl shadow-xl mb-8 card-hover fade-in">
+            <h2 class="text-3xl font-bold gradient-text mb-4 border-b-4 border-primary pb-3">✓ 2. Inclusion Support Finder</h2>
+            <p class="text-gray-600 mb-6">Find programs with specific equity and inclusion features.</p>
+
+            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 p-6 rounded-xl border-2 border-emerald-200">
+                <h3 class="text-xl font-bold text-primary mb-4">Select Features to Find Programs</h3>
+                <div class="grid md:grid-cols-3 gap-4 mb-4" id="inclusion-checkboxes"></div>
+                <button onclick="findByInclusion()" class="w-full bg-emerald-600 text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg transition-all">
+                    Find Matching Programs
+                </button>
+                <div id="inclusion-results" class="mt-4"></div>
+            </div>
+        </section>
+
+        <!-- Section 3: Program Comparison -->
+        <section class="bg-white p-8 rounded-2xl shadow-xl mb-8 card-hover fade-in">
+            <h2 class="text-3xl font-bold gradient-text mb-4 border-b-4 border-primary pb-3">⚔️ 3. Program Comparison</h2>
+            <p class="text-gray-600 mb-6">Compare component ratings and inclusion features across programs.</p>
+
+            <div class="flex flex-col md:flex-row gap-4 mb-6 items-center">
+                <select id="compare-program-1" class="flex-1 p-4 border-2 border-blue-400 rounded-xl focus:ring-4 focus:ring-blue-300 text-gray-700 font-medium bg-blue-50">
+                    <option value="">-- Select Program 1 --</option>
+                </select>
+                <span class="text-4xl font-bold text-gray-400">VS</span>
+                <select id="compare-program-2" class="flex-1 p-4 border-2 border-emerald-400 rounded-xl focus:ring-4 focus:ring-emerald-300 text-gray-700 font-medium bg-emerald-50">
+                    <option value="">-- Select Program 2 --</option>
+                </select>
+            </div>
+
+            <div class="h-[700px] bg-gradient-to-br from-slate-50 to-blue-50 p-6 rounded-xl border-2 border-gray-200">
+                <canvas id="comparison-chart"></canvas>
+            </div>
+
+            <div id="comparison-stats" class="grid md:grid-cols-2 gap-6 mt-6"></div>
+        </section>
+
+        <!-- Section 4: Combined Component Ratings Table -->
+        <section class="bg-white p-8 rounded-2xl shadow-xl mb-8 card-hover fade-in">
+            <h2 class="text-3xl font-bold gradient-text mb-4 border-b-4 border-primary pb-3">⭐ 4. Component Ratings</h2>
+            <p class="text-gray-600 mb-6">Star ratings for quality components (★★★★) and checkmarks for inclusion features (✓/✗)</p>
+
+            <!-- Filter Controls -->
+            <div class="flex flex-wrap gap-4 mb-6 items-center bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-xl">
+                <div class="flex items-center gap-2">
+                    <label class="font-semibold text-gray-700">Min Rating Filter:</label>
+                    <select id="table-min" onchange="renderCombinedTable()" class="p-2 border-2 border-primary rounded-lg focus:ring-2 focus:ring-blue-300">
+                        <option value="1">Show All (★ and above)</option>
+                        <option value="2">★★ 2 Stars or Higher</option>
+                        <option value="3">★★★ 3 Stars or Higher</option>
+                        <option value="4">★★★★ 4 Stars Only</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Combined Table -->
+            <div class="overflow-x-auto custom-scrollbar rounded-xl border-2 border-gray-300 shadow-lg">
+                <div id="combined-table"></div>
+            </div>
+        </section>
+
+        <!-- Section 5: Gap Analysis -->
+        <section class="bg-white p-8 rounded-2xl shadow-xl mb-8 card-hover fade-in">
+            <h2 class="text-3xl font-bold gradient-text mb-4 border-b-4 border-primary pb-3">🎯 5. Gap Analysis</h2>
+            <p class="text-gray-600 mb-6">Identify underserved components and inclusion features across all programs.</p>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Weakest Components -->
+                <div>
+                    <h3 class="text-2xl font-bold text-red-600 mb-4">🔴 Components Needing Improvement</h3>
+                    <div id="weak-components" class="space-y-3"></div>
+                </div>
+
+                <!-- Strongest Components -->
+                <div>
+                    <h3 class="text-2xl font-bold text-emerald-600 mb-4">🟢 Strongest Components</h3>
+                    <div id="strong-components" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Inclusion Gap -->
+            <div class="mt-8 bg-gradient-to-br from-amber-50 to-orange-50 p-6 rounded-xl border-2 border-amber-200">
+                <h3 class="text-2xl font-bold text-primary mb-4">📊 Inclusion Support Coverage</h3>
+                <div id="inclusion-coverage" class="grid md:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <footer class="text-center text-gray-500 mt-8 pb-4 text-sm bg-white p-4 rounded-xl shadow-lg">
+            <p class="font-medium">🎓 SEL Program Components Analysis Platform</p>
+            <p class="text-xs mt-2">Analyzing Implementation Features, Quality Ratings & Inclusion Support • 33 Programs</p>
+        </footer>
+    </div>
+
+    <script>
+
+        // Load data
+        const selData = {
+        "programs": [
+                "4Rs",
+                "Al\u2019s Pals",
+                "Before the Bullying",
+                "Caring School\nCommunity",
+                "Character First",
+                "Competent Kids,\nCaring\nCommunities",
+                "Conscious Discipline",
+                "Getting Along Together",
+                "Girls on the Run",
+                "Good Behavior Game AIR",
+                "I Can Problem Solve",
+                "Incredible Years",
+                "Kimochis",
+                "Leader in Me",
+                "Lions Quest",
+                "MindUp",
+                "Mutt-i-grees",
+                "Open Circle",
+                "PATHS",
+                "PAX GBG",
+                "Playworks",
+                "Positive Action",
+                "Responsive Classroom",
+                "RULER",
+                "Sanford Harmony",
+                "Second Step",
+                "SECURe",
+                "Social Decision Making/Problem Solving Program",
+                "Social Skills Improvement System",
+                "Too Good for Violence",
+                "Tools of the Mind",
+                "We Have Skills",
+                "WINGS for Kids"
+        ],
+        "rating_components": [
+                "Classroom Activities",
+                "Climate & Culture",
+                "Out-of-School Time",
+                "Program Outcomes Assessment",
+                "Professional Development",
+                "Implementation Support",
+                "Implementation Assessment",
+                "Flexibility & Fit",
+                "Family Engagement",
+                "Community Engagement",
+                "Equitable Education"
+        ],
+        "binary_components": [
+                "Academic Integration",
+                "Adult SEL Competence",
+                "Equity Focus",
+                "Trauma-Informed",
+                "Special Education",
+                "ELL Support"
+        ],
+        "all_components": [
+                "Classroom Activities",
+                "Academic Integration",
+                "Climate & Culture",
+                "Out-of-School Time",
+                "Program Outcomes Assessment",
+                "Professional Development",
+                "Adult SEL Competence",
+                "Implementation Support",
+                "Implementation Assessment",
+                "Flexibility & Fit",
+                "Family Engagement",
+                "Community Engagement",
+                "Equitable Education",
+                "Equity Focus",
+                "Trauma-Informed",
+                "Special Education",
+                "ELL Support"
+        ],
+        "data": [
+                {
+                        "Program": "4Rs",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 1,
+                        "Program Outcomes Assessment": 2,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 2,
+                        "Implementation Assessment": 2,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 3,
+                        "Community Engagement": 2,
+                        "Equitable Education": 4,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Al\u2019s Pals",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 4,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Before the Bullying",
+                        "Classroom Activities": 2,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 1,
+                        "Out-of-School Time": 4,
+                        "Program Outcomes Assessment": 2,
+                        "Professional Development": 2,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 1,
+                        "Implementation Assessment": 2,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Caring School\nCommunity",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 4,
+                        "Out-of-School Time": 1,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 2,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 3,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "Character First",
+                        "Classroom Activities": 1,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 1,
+                        "Professional Development": 2,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 1,
+                        "Implementation Assessment": 2,
+                        "Flexibility & Fit": 4,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 2,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Competent Kids,\nCaring\nCommunities",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "Y",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "Conscious Discipline",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 4,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 4,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 4,
+                        "Family Engagement": 3,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Getting Along Together",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 2,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 3,
+                        "Community Engagement": 2,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Girls on the Run",
+                        "Classroom Activities": 2,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 4,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 4,
+                        "Equitable Education": 4,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "Y",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "Good Behavior Game AIR",
+                        "Classroom Activities": 1,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 1,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 4,
+                        "Family Engagement": 1,
+                        "Community Engagement": 1,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "I Can Problem Solve",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 4,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 2,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Incredible Years",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 1,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 2,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 4,
+                        "Community Engagement": 2,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Kimochis",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 4,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 2,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Leader in Me",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 4,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 4,
+                        "Professional Development": 4,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 2,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Lions Quest",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 2,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 4,
+                        "Equitable Education": 2,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "MindUp",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 1,
+                        "Professional Development": 4,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 2,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 3,
+                        "Community Engagement": 3,
+                        "Equitable Education": 2,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "Y",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "Mutt-i-grees",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 3,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 2,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 2,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 3,
+                        "Equitable Education": 3,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Open Circle",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 2,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "PATHS",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 2,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 2,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "PAX GBG",
+                        "Classroom Activities": 1,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 3,
+                        "Program Outcomes Assessment": 2,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 4,
+                        "Family Engagement": 3,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Playworks",
+                        "Classroom Activities": 1,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 1,
+                        "Community Engagement": 4,
+                        "Equitable Education": 2,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Positive Action",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 2,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 3,
+                        "Equitable Education": 2,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Responsive Classroom",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 4,
+                        "Out-of-School Time": 1,
+                        "Program Outcomes Assessment": 1,
+                        "Professional Development": 4,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 4,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "N",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "RULER",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 3,
+                        "Program Outcomes Assessment": 2,
+                        "Professional Development": 4,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "Sanford Harmony",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 3,
+                        "Program Outcomes Assessment": 1,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 1,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Second Step",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 3,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "N",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "SECURe",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 1,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Social Decision Making/Problem Solving Program",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 2,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Social Skills Improvement System",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 4,
+                        "Professional Development": 2,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 2,
+                        "Community Engagement": 2,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Too Good for Violence",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 3,
+                        "Out-of-School Time": 3,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 3,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 2,
+                        "Community Engagement": 2,
+                        "Equitable Education": 2,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "Y",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "Tools of the Mind",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 2,
+                        "Out-of-School Time": 2,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 4,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 1,
+                        "Equitable Education": 3,
+                        "Equity Focus": "Y",
+                        "Trauma-Informed": "N",
+                        "Special Education": "Y",
+                        "ELL Support": "Y"
+                },
+                {
+                        "Program": "We Have Skills",
+                        "Classroom Activities": 4,
+                        "Academic Integration": "N",
+                        "Climate & Culture": 1,
+                        "Out-of-School Time": 1,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 2,
+                        "Adult SEL Competence": "N",
+                        "Implementation Support": 2,
+                        "Implementation Assessment": 2,
+                        "Flexibility & Fit": 2,
+                        "Family Engagement": 2,
+                        "Community Engagement": 1,
+                        "Equitable Education": 1,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "N",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                },
+                {
+                        "Program": "WINGS for Kids",
+                        "Classroom Activities": 3,
+                        "Academic Integration": "Y",
+                        "Climate & Culture": 4,
+                        "Out-of-School Time": 4,
+                        "Program Outcomes Assessment": 3,
+                        "Professional Development": 4,
+                        "Adult SEL Competence": "Y",
+                        "Implementation Support": 3,
+                        "Implementation Assessment": 3,
+                        "Flexibility & Fit": 3,
+                        "Family Engagement": 3,
+                        "Community Engagement": 3,
+                        "Equitable Education": 2,
+                        "Equity Focus": "N",
+                        "Trauma-Informed": "Y",
+                        "Special Education": "N",
+                        "ELL Support": "N"
+                }
+        ]
+};
+        
+        const programs = selData.programs;
+        const ratingComponents = selData.rating_components;
+        const binaryComponents = selData.binary_components;
+        const allData = selData.data;
+        
+        let charts = {};
+
+        // Update stats
+        document.getElementById('stat-programs').textContent = programs.length;
+        document.getElementById('stat-components').textContent = ratingComponents.length + binaryComponents.length;
+        document.getElementById('stat-rating').textContent = ratingComponents.length;
+        document.getElementById('stat-binary').textContent = binaryComponents.length;
+
+        // Helper functions
+        function getProgramData(programName) {
+            return allData.find(p => p.Program === programName);
+        }
+
+        // Create star display like the image (filled and empty stars)
+        function getStarDisplay(rating) {
+            let html = '<div class="star-display">';
+            for (let i = 1; i <= 4; i++) {
+                if (i <= rating) {
+                    html += '<span class="star-filled">★</span>';
+                } else {
+                    html += '<span class="star-empty">★</span>';
+                }
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function calculateQualityScore(programData) {
+            let sum = 0;
+            let count = 0;
+            ratingComponents.forEach(comp => {
+                if (programData[comp]) {
+                    sum += programData[comp];
+                    count++;
+                }
+            });
+            return count > 0 ? sum / count : 0;
+        }
+
+        function calculateInclusionScore(programData) {
+            let count = 0;
+            binaryComponents.forEach(comp => {
+                if (programData[comp] === 'Y') count++;
+            });
+            return count;
+        }
+
+        // Render full quality tiers with all programs listed
+        function renderQualityTiersFull() {
+            const programScores = programs.map(name => ({
+                name: name,
+                score: calculateQualityScore(getProgramData(name))
+            }));
+
+            const advanced = programScores.filter(p => p.score >= 3.0).sort((a, b) => b.score - a.score);
+            const developed = programScores.filter(p => p.score >= 2.0 && p.score < 3.0).sort((a, b) => b.score - a.score);
+            const basic = programScores.filter(p => p.score < 2.0).sort((a, b) => b.score - a.score);
+
+            const tiers = [
+                { 
+                    name: '🥇 Advanced Tier (3.0-4.0)', 
+                    programs: advanced, 
+                    color: 'from-emerald-100 to-emerald-200 border-emerald-400',
+                    bgColor: 'bg-emerald-50'
+                },
+                { 
+                    name: '🥈 Developed Tier (2.0-2.9)', 
+                    programs: developed, 
+                    color: 'from-blue-100 to-blue-200 border-blue-400',
+                    bgColor: 'bg-blue-50'
+                },
+                { 
+                    name: '🥉 Basic Tier (1.0-1.9)', 
+                    programs: basic, 
+                    color: 'from-amber-100 to-amber-200 border-amber-400',
+                    bgColor: 'bg-amber-50'
+                }
+            ];
+
+            let html = '';
+            tiers.forEach(tier => {
+                html += `
+                    <div class="bg-gradient-to-br ${tier.color} p-6 rounded-xl shadow-lg border-2">
+                        <h4 class="font-bold text-gray-800 mb-3 text-lg">${tier.name}</h4>
+                        <div class="text-4xl font-extrabold text-gray-900 mb-2">${tier.programs.length}</div>
+                        <div class="text-sm text-gray-700 mb-4">programs</div>
+                        ${tier.programs.length > 0 ? `<div class="text-sm text-gray-700 mb-4 font-semibold">Avg Quality: ${(tier.programs.reduce((sum, p) => sum + p.score, 0) / tier.programs.length).toFixed(2)}/4.0</div>` : ''}
+                        
+                        <div class="mt-4 max-h-96 overflow-y-auto custom-scrollbar">
+                            ${tier.programs.map(prog => `
+                                <div class="${tier.bgColor} p-2 rounded mb-2 shadow-sm flex justify-between items-center">
+                                    <span class="text-sm font-medium text-gray-800">${prog.name}</span>
+                                    <span class="text-xs font-bold text-gray-600">${prog.score.toFixed(2)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('quality-tiers-full').innerHTML = html;
+        }
+
+        // Initialize dropdowns
+        function initializeDropdowns() {
+            const compareProgram1 = document.getElementById('compare-program-1');
+            const compareProgram2 = document.getElementById('compare-program-2');
+
+            // Programs
+            programs.forEach(prog => {
+                const option1 = document.createElement('option');
+                option1.value = prog;
+                option1.textContent = prog;
+                compareProgram1.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = prog;
+                option2.textContent = prog;
+                compareProgram2.appendChild(option2);
+            });
+
+            // Set defaults
+            compareProgram1.value = programs[0];
+            compareProgram2.value = programs[1];
+
+            // Inclusion checkboxes
+            const inclusionCheckboxes = document.getElementById('inclusion-checkboxes');
+            binaryComponents.forEach(comp => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2';
+                div.innerHTML = `
+                    <input type="checkbox" id="inc-${comp.replace(/\s+/g, '-')}" value="${comp}" class="w-4 h-4 text-emerald-600">
+                    <label for="inc-${comp.replace(/\s+/g, '-')}" class="text-sm font-medium text-gray-700">${comp}</label>
+                `;
+                inclusionCheckboxes.appendChild(div);
+            });
+        }
+
+        // Find by inclusion
+        function findByInclusion() {
+            const selectedFeatures = [];
+            binaryComponents.forEach(comp => {
+                const checkbox = document.getElementById(`inc-${comp.replace(/\s+/g, '-')}`);
+                if (checkbox && checkbox.checked) {
+                    selectedFeatures.push(comp);
+                }
+            });
+
+            if (selectedFeatures.length === 0) {
+                document.getElementById('inclusion-results').innerHTML = '<p class="text-gray-600 text-sm mt-3">Please select at least one feature</p>';
+                return;
+            }
+
+            const matching = programs.filter(name => {
+                const data = getProgramData(name);
+                return selectedFeatures.every(feat => data[feat] === 'Y');
+            });
+
+            let html = `<div class="mt-4"><p class="text-sm font-semibold text-gray-700 mb-3">Found ${matching.length} programs with all selected features:</p>`;
+            if (matching.length > 0) {
+                html += '<div class="grid md:grid-cols-2 gap-2">';
+                matching.forEach(prog => {
+                    const inclusionScore = calculateInclusionScore(getProgramData(prog));
+                    const qualityScore = calculateQualityScore(getProgramData(prog));
+                    html += `<div class="text-sm bg-white p-3 rounded shadow-md border-l-4 border-emerald-500">
+                        <div class="font-bold text-gray-800 mb-1">${prog}</div>
+                        <div class="text-xs text-gray-600">Quality: ${qualityScore.toFixed(2)}/4.0 • Inclusion: ${inclusionScore}/${binaryComponents.length}</div>
+                    </div>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<p class="text-sm text-gray-500 bg-white p-4 rounded">No programs match all selected criteria</p>';
+            }
+            html += '</div>';
+            document.getElementById('inclusion-results').innerHTML = html;
+        }
+
+        // Comparison chart
+        function renderComparisonChart() {
+            const prog1 = document.getElementById('compare-program-1').value;
+            const prog2 = document.getElementById('compare-program-2').value;
+            if (!prog1 || !prog2) return;
+
+            const data1 = getProgramData(prog1);
+            const data2 = getProgramData(prog2);
+
+            // Prepare data for chart
+            const labels = [...ratingComponents, ...binaryComponents];
+            const values1 = labels.map(comp => {
+                const val = data1[comp];
+                return val === 'Y' ? 1 : val === 'N' ? 0 : val;
+            });
+            const values2 = labels.map(comp => {
+                const val = data2[comp];
+                return val === 'Y' ? 1 : val === 'N' ? 0 : val;
+            });
+
+            if (charts.comparison) charts.comparison.destroy();
+
+            charts.comparison = new Chart(document.getElementById('comparison-chart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: prog1,
+                        data: values1,
+                        backgroundColor: 'rgba(30, 60, 114, 0.8)',
+                        borderColor: 'rgba(30, 60, 114, 1)',
+                        borderWidth: 2
+                    }, {
+                        label: prog2,
+                        data: values2,
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { size: 14, weight: 'bold' } } },
+                        title: { display: true, text: `${prog1} vs ${prog2}`, font: { size: 18, weight: 'bold' } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const comp = labels[context.dataIndex];
+                                    const val = context.parsed.x;
+                                    if (binaryComponents.includes(comp)) {
+                                        return `${label}: ${val === 1 ? 'Yes' : 'No'}`;
+                                    } else {
+                                        return `${label}: ${val} stars`;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            max: 4,
+                            ticks: { 
+                                callback: function(value) {
+                                    return value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Stats
+            const quality1 = calculateQualityScore(data1);
+            const quality2 = calculateQualityScore(data2);
+            const inclusion1 = calculateInclusionScore(data1);
+            const inclusion2 = calculateInclusionScore(data2);
+
+            document.getElementById('comparison-stats').innerHTML = `
+                <div class="bg-gradient-to-br from-blue-100 to-blue-200 p-6 rounded-xl shadow-lg border-2 border-blue-400">
+                    <h3 class="text-2xl font-bold text-primary mb-3">${prog1}</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-3xl font-extrabold text-primary">${quality1.toFixed(2)}</div>
+                            <div class="text-sm text-gray-700">Quality Score</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-extrabold text-emerald-600">${inclusion1}/${binaryComponents.length}</div>
+                            <div class="text-sm text-gray-700">Inclusion Features</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-emerald-100 to-emerald-200 p-6 rounded-xl shadow-lg border-2 border-emerald-400">
+                    <h3 class="text-2xl font-bold text-emerald-700 mb-3">${prog2}</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-3xl font-extrabold text-primary">${quality2.toFixed(2)}</div>
+                            <div class="text-sm text-gray-700">Quality Score</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-extrabold text-emerald-600">${inclusion2}/${binaryComponents.length}</div>
+                            <div class="text-sm text-gray-700">Inclusion Features</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render combined table with all components
+        function renderCombinedTable() {
+            const minRating = parseInt(document.getElementById('table-min').value) || 1;
+            const allComponents = [...ratingComponents, ...binaryComponents];
+
+            // Header row
+            let headerHtml = `<div class="component-cell font-bold sticky left-0 z-10 bg-primary text-white min-w-[200px]">Program</div>`;
+            
+            // Rating component headers
+            ratingComponents.forEach(comp => {
+                headerHtml += `<div class="component-cell component-header font-semibold text-white bg-primary h-32 min-w-[120px]">${comp}</div>`;
+            });
+            
+            // Binary component headers
+            binaryComponents.forEach(comp => {
+                headerHtml += `<div class="component-cell component-header font-semibold text-white bg-emerald-700 h-32 min-w-[100px]">${comp}</div>`;
+            });
+
+            let gridHtml = headerHtml;
+
+            // Data rows
+            allData.forEach(programData => {
+                const programName = programData.Program;
+                const ratings = ratingComponents.map(comp => programData[comp]);
+                
+                // Filter by min rating
+                if (Math.max(...ratings) < minRating) return;
+
+                // Program name cell
+                gridHtml += `<div class="component-cell font-bold text-xs sticky left-0 z-10 bg-gray-50 text-gray-800 justify-start pl-3 min-w-[200px]">${programName}</div>`;
+
+                // Rating cells with star display
+                ratings.forEach(rating => {
+                    const starDisplay = getStarDisplay(rating);
+                    gridHtml += `<div class="component-cell min-w-[120px]" title="Rating: ${rating}">${starDisplay}</div>`;
+                });
+
+                // Binary cells with checkmarks
+                binaryComponents.forEach(comp => {
+                    const value = programData[comp];
+                    const isYes = value === 'Y';
+                    const bgColor = isYes ? 'bg-emerald-50' : 'bg-gray-50';
+                    const symbol = isYes ? '✓' : '✗';
+                    const textColor = isYes ? 'text-emerald-600' : 'text-gray-400';
+                    gridHtml += `<div class="component-cell ${bgColor} ${textColor} text-2xl font-bold min-w-[100px]">${symbol}</div>`;
+                });
+            });
+
+            const totalCols = ratingComponents.length + binaryComponents.length + 1;
+            document.getElementById('combined-table').innerHTML = 
+                `<div class="grid w-max" style="grid-template-columns: 200px repeat(${ratingComponents.length}, 120px) repeat(${binaryComponents.length}, 100px);">${gridHtml}</div>`;
+        }
+
+        // Gap analysis
+        function renderGapAnalysis() {
+            // Calculate average ratings
+            const avgRatings = ratingComponents.map(comp => {
+                const sum = allData.reduce((s, p) => s + p[comp], 0);
+                return { component: comp, avg: sum / allData.length };
+            });
+
+            // Weakest and strongest
+            const sorted = [...avgRatings].sort((a, b) => a.avg - b.avg);
+            const weakest = sorted.slice(0, 5);
+            const strongest = sorted.slice(-5).reverse();
+
+            // Render weakest
+            let html = '';
+            weakest.forEach(item => {
+                const starDisplay = getStarDisplay(Math.round(item.avg));
+                html += `
+                    <div class="bg-gradient-to-r from-red-100 to-pink-100 p-4 rounded-xl shadow-md border-l-4 border-red-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 text-sm">${item.component}</span>
+                            <span class="text-2xl font-extrabold text-red-600">${item.avg.toFixed(2)}</span>
+                        </div>
+                        <div class="text-xs text-gray-600">${starDisplay} average across all programs</div>
+                    </div>
+                `;
+            });
+            document.getElementById('weak-components').innerHTML = html;
+
+            // Render strongest
+            html = '';
+            strongest.forEach(item => {
+                const starDisplay = getStarDisplay(Math.round(item.avg));
+                html += `
+                    <div class="bg-gradient-to-r from-emerald-100 to-teal-100 p-4 rounded-xl shadow-md border-l-4 border-emerald-500">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 text-sm">${item.component}</span>
+                            <span class="text-2xl font-extrabold text-emerald-600">${item.avg.toFixed(2)}</span>
+                        </div>
+                        <div class="text-xs text-gray-600">${starDisplay} average across all programs</div>
+                    </div>
+                `;
+            });
+            document.getElementById('strong-components').innerHTML = html;
+
+            // Inclusion coverage
+            html = '';
+            binaryComponents.forEach(comp => {
+                const count = allData.filter(p => p[comp] === 'Y').length;
+                const percentage = (count / allData.length * 100).toFixed(0);
+                const color = percentage >= 70 ? 'emerald' : percentage >= 50 ? 'blue' : percentage >= 30 ? 'amber' : 'red';
+                html += `
+                    <div class="bg-gradient-to-br from-${color}-100 to-${color}-200 p-6 rounded-xl shadow-lg border-2 border-${color}-400">
+                        <h4 class="font-bold text-gray-800 mb-2 text-sm">${comp}</h4>
+                        <div class="text-4xl font-extrabold text-gray-900">${percentage}%</div>
+                        <div class="text-xs text-gray-700 mt-1">${count} of ${allData.length} programs</div>
+                    </div>
+                `;
+            });
+            document.getElementById('inclusion-coverage').innerHTML = html;
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDropdowns();
+            renderQualityTiersFull();
+            renderCombinedTable();
+            renderComparisonChart();
+            renderGapAnalysis();
+
+            // Event listeners
+            document.getElementById('compare-program-1').addEventListener('change', renderComparisonChart);
+            document.getElementById('compare-program-2').addEventListener('change', renderComparisonChart);
+        });
+    </script>
+</body>
+</html>
